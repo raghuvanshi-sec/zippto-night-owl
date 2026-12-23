@@ -117,6 +117,24 @@ Every analysis metric reconciles back to a single deterministic cleaning audit (
 
 ---
 
+## Dashboard Preview
+
+The interactive Streamlit dashboard (`dashboard/app.py`) uses **aggregate analysis outputs only** — no customer-level or order-level records are displayed.
+
+### Overview & City Economics
+![Dashboard Overview — KPIs and Net GMV by City](docs/screenshots/dashboard_overview.png)
+
+### Free-Delivery Experiment Readout
+![Dashboard — Free-Delivery Experiment Summary and Hypothesis Tests](docs/screenshots/dashboard_experiment.png)
+
+### Weekly Lift Trend & Four-Week Forecast
+![Dashboard — Weekly Experiment Lift Trend and Demand Forecast](docs/screenshots/dashboard_weekly_and_forecast.png)
+
+### Data Quality Audit & Business Q&A
+![Dashboard — Data Quality Audit and Answers to 12 Business Questions](docs/screenshots/dashboard_audit_and_qa.png)
+
+---
+
 ## How to Reproduce
 
 1. **Create a Python 3.11+ environment** and activate it.
@@ -124,7 +142,7 @@ Every analysis metric reconciles back to a single deterministic cleaning audit (
    ```bash
    pip install -r requirements.txt
    ```
-3. **Prepare raw data:** Unzip `data/raw/zippto_night_owl_v1.1.zip` into `data/raw/` *(optional — `src/analyze.py` extracts it automatically if CSVs are missing)*.
+3. **Prepare source data:** Place the source dataset in the local raw data directory (excluded from version control).
 4. **Run the cleaning & analysis pipeline:**
    ```bash
    python src/analyze.py
@@ -147,11 +165,11 @@ Every analysis metric reconciles back to a single deterministic cleaning audit (
 | `src/analyze.py` | End-to-end reproducible Python cleaning, unit economics, A/B testing, and forecasting pipeline |
 | `src/build_reports.py` | Generates the executive PDF report and one-page CFO memo |
 | `sql/answer_queries.sql` | PostgreSQL staging views and the 12 challenge answer queries |
-| `dashboard/app.py` | Streamlit dashboard with city, hour-band, week, and experiment-group filters plus order drill-down |
+| `dashboard/app.py` | Streamlit dashboard with city and hour-band filters over aggregate outputs |
 | `notebooks/Zippto_Night_Owl_Analysis.ipynb` | Exploratory notebook walkthrough |
 | `reports/` | `Zippto_Night_Owl_Analysis_Report.pdf` and `CFO_Memo_One_Page.pdf` |
-| `data/raw/` | Original challenge archive (`zippto_night_owl_v1.1.zip`) |
-| `data/processed/` | Cleaned extracts, data quality audit, unit economics, experiment tables, and forecast CSVs |
+| `data/processed/` | Aggregate unit economics, experiment tables, data quality audit, and forecast CSVs |
+| `docs/screenshots/` | Dashboard preview screenshots used in this README |
 
 ---
 
@@ -171,4 +189,4 @@ Every analysis metric reconciles back to a single deterministic cleaning audit (
 - **Balance check caveat:** While city balance is well aligned (`p = 0.493`), signup date shows a statistically detectable but practically negligible standardized mean difference (`SMD ≈ 0.026`).
 - **Forecast simplicity:** The 4-week projection uses an OLS linear trend over 8 weekly points with no holiday, weather, or promotional seasonality controls.
 - **Observational daytime comparison:** The gap in daytime order frequency between night and non-night customers is correlational, not causal.
-- **Local dashboard hosting:** The Streamlit app is packaged for local execution and can be deployed to Streamlit Community Cloud or another host for a public URL.
+- **Local dashboard hosting:** The Streamlit app is packaged for local execution using aggregate outputs only.
