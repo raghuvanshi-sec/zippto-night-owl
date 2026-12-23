@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.env
+
+# Local tool configuration
+.kilo/
+
+# Raw source data
+data/raw/
+
+# Customer-level and dashboard datasets
+data/processed/cleaned_*.csv.gz
+data/processed/dashboard_data.csv.gz
+
+data/processed/store_night_cost_allocation.csv

@@ -1,0 +1,5 @@
+forecast_week_index,forecast_night_orders,method
+9,3436,OLS linear trend on 8 observed launch weeks
+10,3384,OLS linear trend on 8 observed launch weeks
+11,3332,OLS linear trend on 8 observed launch weeks
+12,3281,OLS linear trend on 8 observed launch weeks

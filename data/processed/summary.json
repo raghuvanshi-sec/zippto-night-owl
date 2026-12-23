@@ -1,0 +1,17 @@
+{
+  "raw_rows": 340249,
+  "duplicate_rows_removed": 3702,
+  "unique_order_ids": 336547,
+  "test_orders_removed": 900,
+  "clean_delivered_all_weeks": 316981,
+  "raw_utc_rows": 102224,
+  "launch_start_ist": "2026-09-28 00:00:00+05:30",
+  "last_order_ist": "2026-11-22 23:59:33+05:30",
+  "since_launch_delivered_orders": 173726,
+  "since_launch_night_orders": 29343,
+  "since_launch_day_orders": 144383,
+  "night_store_nights_included": 896,
+  "night_store_zero_order_nights": 0,
+  "night_store_cost_total": 2060800.0,
+  "experiment_lift_pct": 14.854997818945147
+}

@@ -1,0 +1,4 @@
+Assignment counts: {'free_delivery': 21098, 'control': 20902}
+City balance chi-square=2.4062, df=3, p=0.4925
+Signup date mean difference (free minus control)=2.952 days; standardized mean difference=0.0255
+Night-order relative lift=14.8550%; bootstrap 95% CI=[10.1412%, 19.6199%]

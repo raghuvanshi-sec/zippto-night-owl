@@ -1,0 +1,20 @@
+issue,rows,fix_or_definition
+Raw order rows,340249,Starting point
+Duplicate order rows removed,3702,Deduplicate by order_id; each duplicated ID had two source rows
+Exact duplicate rows,1133,Exact row duplicates; remaining duplicate IDs are mirrored app/legacy records
+Unique order IDs after deduplication,336547,One canonical record per order_id
+City spellings before standardisation,13,13 raw spellings / whitespace variants
+Raw city rows changed by standardisation,102359,Map to four canonical cities; trim whitespace
+Unique city rows changed after deduplication,101238,Same mapping applied after deduplication
+Raw UTC-stamped rows,102224,legacy_pos timestamps converted UTC to IST
+Unique UTC-stamped rows after deduplication,101137,UTC rows remaining after order_id deduplication
+Raw IST-naive rows,238025,app timestamps interpreted as IST
+Negative refund rows before deduplication,10128,Separate negative rows; linked by -R suffix
+Unique refund rows after deduplication,10005,"All 10,005 refund rows link to delivered base orders"
+Raw test rows,917,17 of these are duplicate copies
+Unique test orders removed,900,Remove is_test=true after deduplication
+Rows after deduplication,336547,Before test-order exclusion
+Rows after test-order exclusion,335647,Before delivered-only filter
+Clean delivered orders,316981,"Delivered, unique, non-test orders"
+Night-enabled store-nights,896,16 enabled stores × 56 nights
+Zero-order store-nights,0,Included in fixed-cost audit; none in this dataset
