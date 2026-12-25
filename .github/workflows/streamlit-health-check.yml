@@ -1,0 +1,35 @@
+
+name: Streamlit Dashboard Health Check
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+
+    steps:
+      - name: Check Zippto dashboard
+        run: |
+          URL="https://zippto-night-owl-2026.streamlit.app/"
+
+          echo "Checking dashboard: $URL"
+
+          HTTP_STATUS=$(curl -L -sS \
+            --max-time 60 \
+            -o /tmp/dashboard.html \
+            -w "%{http_code}" \
+            "$URL")
+
+          echo "HTTP status: $HTTP_STATUS"
+
+          if [ "$HTTP_STATUS" -ge 200 ] && [ "$HTTP_STATUS" -lt 400 ]; then
+            echo "Dashboard endpoint responded successfully."
+          else
+            echo "Dashboard health check failed."
+            exit 1
+          fi
+
