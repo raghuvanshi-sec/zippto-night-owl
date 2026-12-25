@@ -1,5 +1,4 @@
-
-name: Streamlit Dashboard Health Check
+﻿name: Streamlit Dashboard Health Check
 
 on:
   schedule:
