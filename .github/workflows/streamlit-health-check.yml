@@ -20,6 +20,7 @@ jobs:
 
           HTTP_STATUS=$(curl -L -sS \
             --max-time 60 \
+            --max-redirs 10 \
             -o /tmp/dashboard.html \
             -w "%{http_code}" \
             "$URL")
@@ -32,4 +33,3 @@ jobs:
             echo "Dashboard health check failed."
             exit 1
           fi
-
