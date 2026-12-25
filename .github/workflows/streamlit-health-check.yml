@@ -13,22 +13,23 @@ jobs:
     steps:
       - name: Check Zippto dashboard
         run: |
-          URL="https://zippto-night-owl-2026.streamlit.app/"
+          URL="https://zippto-night-owl-2026.streamlit.app/_stcore/health"
 
-          echo "Checking dashboard: $URL"
+          echo "Checking Streamlit health endpoint"
 
-          HTTP_STATUS=$(curl -L -sS \
-            --max-time 60 \
-            --max-redirs 10 \
-            -o /tmp/dashboard.html \
-            -w "%{http_code}" \
+          HTTP_STATUS=$(curl --silent --show-error \
+            --max-time 30 \
+            --output /tmp/health.txt \
+            --write-out "%{http_code}" \
             "$URL")
 
           echo "HTTP status: $HTTP_STATUS"
+          echo "Response body:"
+          cat /tmp/health.txt
 
-          if [ "$HTTP_STATUS" -ge 200 ] && [ "$HTTP_STATUS" -lt 400 ]; then
-            echo "Dashboard endpoint responded successfully."
+          if [ "$HTTP_STATUS" = "200" ] && [ "$(cat /tmp/health.txt)" = "ok" ]; then
+            echo "Streamlit server is healthy."
           else
-            echo "Dashboard health check failed."
+            echo "Streamlit health check failed."
             exit 1
           fi
