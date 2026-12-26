@@ -1,0 +1,41 @@
+
+name: Streamlit Dashboard Availability Check
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+
+    steps:
+      - name: Check Zippto dashboard
+        shell: bash
+        run: |
+          URL="https://zippto-night-owl-2026.streamlit.app/_stcore/health"
+
+          echo "Checking Streamlit dashboard..."
+
+          HTTP_STATUS=$(curl -sS \
+            --connect-timeout 15 \
+            --max-time 30 \
+            -o /tmp/health.txt \
+            -w "%{http_code}" \
+            "$URL") || HTTP_STATUS="000"
+
+          echo "HTTP status: $HTTP_STATUS"
+          echo "Response body:"
+          cat /tmp/health.txt 2>/dev/null || true
+
+          if [ "$HTTP_STATUS" = "200" ]; then
+            echo "Dashboard is awake and responding."
+          elif [ "$HTTP_STATUS" = "303" ]; then
+            echo "Dashboard is reachable but Streamlit redirected the request."
+            echo "This may indicate a sleeping app."
+          else
+            echo "Dashboard availability check failed."
+            exit 1
+          fi
