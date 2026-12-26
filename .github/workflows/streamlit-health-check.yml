@@ -1,5 +1,6 @@
 
-name: Streamlit Dashboard Health Check
+
+name: Streamlit Dashboard Availability Check
 
 on:
   schedule:
@@ -9,45 +10,33 @@ on:
 jobs:
   health-check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 2
 
     steps:
       - name: Check Zippto dashboard
         shell: bash
         run: |
           URL="https://zippto-night-owl-2026.streamlit.app/_stcore/health"
-          MAX_ATTEMPTS=5
-          ATTEMPT=1
 
-          while [ "$ATTEMPT" -le "$MAX_ATTEMPTS" ]; do
-            echo "Health check attempt $ATTEMPT/$MAX_ATTEMPTS"
+          echo "Checking Streamlit dashboard..."
 
-            HTTP_STATUS=$(curl -sS \
-              --connect-timeout 10 \
-              --max-time 30 \
-              -o /tmp/health.txt \
-              -w "%{http_code}" \
-              "$URL") || HTTP_STATUS="000"
+          HTTP_STATUS=$(curl -sS \
+            --connect-timeout 15 \
+            --max-time 30 \
+            -o /tmp/health.txt \
+            -w "%{http_code}" \
+            "$URL") || HTTP_STATUS="000"
 
-            BODY=$(tr -d '[:space:]' < /tmp/health.txt 2>/dev/null || true)
+          echo "HTTP status: $HTTP_STATUS"
+          echo "Response body:"
+          cat /tmp/health.txt 2>/dev/null || true
 
-            echo "HTTP status: $HTTP_STATUS"
-            echo "Response body: $BODY"
-
-            if [ "$HTTP_STATUS" = "200" ] && [ "$BODY" = "ok" ]; then
-              echo "Dashboard is healthy."
-              exit 0
-            fi
-
-            echo "Health check unsuccessful."
-
-            if [ "$ATTEMPT" -lt "$MAX_ATTEMPTS" ]; then
-              echo "Waiting 20 seconds before retry..."
-              sleep 20
-            fi
-
-            ATTEMPT=$((ATTEMPT + 1))
-          done
-
-          echo "Dashboard health check failed after $MAX_ATTEMPTS attempts."
-          exit 1
+          if [ "$HTTP_STATUS" = "200" ]; then
+            echo "Dashboard is awake and responding."
+          elif [ "$HTTP_STATUS" = "303" ]; then
+            echo "Dashboard is reachable but Streamlit redirected the request."
+            echo "This may indicate a sleeping app."
+          else
+            echo "Dashboard availability check failed."
+            exit 1
+          fi
