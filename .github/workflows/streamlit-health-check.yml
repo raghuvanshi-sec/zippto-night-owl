@@ -1,4 +1,5 @@
-﻿name: Streamlit Dashboard Health Check
+
+name: Streamlit Dashboard Health Check
 
 on:
   schedule:
@@ -8,28 +9,45 @@ on:
 jobs:
   health-check:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 5
 
     steps:
       - name: Check Zippto dashboard
+        shell: bash
         run: |
           URL="https://zippto-night-owl-2026.streamlit.app/_stcore/health"
+          MAX_ATTEMPTS=5
+          ATTEMPT=1
 
-          echo "Checking Streamlit health endpoint"
+          while [ "$ATTEMPT" -le "$MAX_ATTEMPTS" ]; do
+            echo "Health check attempt $ATTEMPT/$MAX_ATTEMPTS"
 
-          HTTP_STATUS=$(curl --silent --show-error \
-            --max-time 30 \
-            --output /tmp/health.txt \
-            --write-out "%{http_code}" \
-            "$URL")
+            HTTP_STATUS=$(curl -sS \
+              --connect-timeout 10 \
+              --max-time 30 \
+              -o /tmp/health.txt \
+              -w "%{http_code}" \
+              "$URL") || HTTP_STATUS="000"
 
-          echo "HTTP status: $HTTP_STATUS"
-          echo "Response body:"
-          cat /tmp/health.txt
+            BODY=$(tr -d '[:space:]' < /tmp/health.txt 2>/dev/null || true)
 
-          if [ "$HTTP_STATUS" = "200" ] && [ "$(cat /tmp/health.txt)" = "ok" ]; then
-            echo "Streamlit server is healthy."
-          else
-            echo "Streamlit health check failed."
-            exit 1
-          fi
+            echo "HTTP status: $HTTP_STATUS"
+            echo "Response body: $BODY"
+
+            if [ "$HTTP_STATUS" = "200" ] && [ "$BODY" = "ok" ]; then
+              echo "Dashboard is healthy."
+              exit 0
+            fi
+
+            echo "Health check unsuccessful."
+
+            if [ "$ATTEMPT" -lt "$MAX_ATTEMPTS" ]; then
+              echo "Waiting 20 seconds before retry..."
+              sleep 20
+            fi
+
+            ATTEMPT=$((ATTEMPT + 1))
+          done
+
+          echo "Dashboard health check failed after $MAX_ATTEMPTS attempts."
+          exit 1
